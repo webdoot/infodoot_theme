@@ -21,14 +21,14 @@
                                 $previous_title = $previous_post->post_title;
                                 $previous_url = get_permalink($previous_post);
 
-                                echo '<div class="text-truncate"><a class="text-secondary text-uppercase font-weight-semi-bold" href="' . $previous_url . '">' . $previous_title . '</a></div>';
+                                echo '<div class="text-truncate"><a class="text-secondary text-uppercase font-weight-semi-bold" href="' . esc_url( $previous_url ) . '">' . esc_html( $previous_title ) . '</a></div>';
                             }
 
                             if ($next_post) {
                                 $next_title = $next_post->post_title;
                                 $next_url = get_permalink($next_post);
 
-                                echo '<div class="text-truncate"><a class="text-secondary text-uppercase font-weight-semi-bold" href="' . $next_url . '">' . $next_title . '</a></div>';
+                                echo '<div class="text-truncate"><a class="text-secondary text-uppercase font-weight-semi-bold" href="' . esc_url( $next_url ) . '">' . esc_html( $next_title ) . '</a></div>';
                             }
                         ?>
                     </div>
@@ -54,7 +54,7 @@
                     <!-- Single Post Start -->
                     <div class="position-relative mb-3" id="post-<?php the_ID(); ?>">
                     	<?php if (has_post_thumbnail()) { ?>
-    	                    <img class="img-fluid w-100" src="<?php echo get_the_post_thumbnail_url(); ?>" alt="<?php the_title(); ?>" style="object-fit: cover;">
+    	                    <img class="img-fluid w-100" src="<?php echo esc_url( (string) get_the_post_thumbnail_url() ); ?>" alt="<?php the_title_attribute(); ?>" style="object-fit: cover;">
     	                <?php } ?>
                         
                         <div class="bg-white border border-top-0 p-4">

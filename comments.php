@@ -11,14 +11,19 @@
     </div>
     <div class="bg-white border border-top-0 p-4">
     	<?php 
-	    	if ( have_comments() ) { 	
-	    		$args = array(
-				    'parent' => 0, // Retrieve comments without any parent (replies)
-				    'status' => 'approve', // Retrieve only approved comments
-				);    		
-	    		foreach (get_comments($args) as $comment) {		    			
-			        // Comment content
-			        doot_comment($comment);			        				    
+	    	if ( have_comments() ) {
+	    		$all_comments = get_comments( array(
+				    'post_id' => get_the_ID(),
+				    'status'  => 'approve',
+				    'order'   => 'ASC',
+				) );
+				$grouped_comments = array();
+				foreach ( $all_comments as $c ) {
+					$grouped_comments[ (int) $c->comment_parent ][] = $c;
+				}
+				$top_level = isset( $grouped_comments[0] ) ? $grouped_comments[0] : array();
+	    		foreach ( $top_level as $comment ) {
+			        doot_comment( $comment, 0, $grouped_comments );
 			    }
 			}
     	?>

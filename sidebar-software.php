@@ -40,7 +40,7 @@
                     $img_alt = get_post_meta($img_post_id, '_wp_attachment_image_alt', true);
 
                     echo '<div class="d-flex align-items-center bg-white mb-3" style="height: 110px;">';
-                    echo '<div class="d-flex align-items-center h-100 border border-right-0 pl-3"> <img class="img-fluid" src="'. esc_url((string) get_the_post_thumbnail_url($post, 'thumbnail')). '" alt="'. esc_attr((string) $img_alt). '" width="110" height="110"> </div>';
+                    echo '<div class="d-flex align-items-center h-100 border border-right-0 pl-3"> <img class="img-fluid" src="'. esc_url((string) get_the_post_thumbnail_url($post, 'thumbnail')). '" alt="'. esc_attr((string) $img_alt). '" width="110" height="110" loading="lazy"> </div>';
 
                     echo '<div class="w-100 h-100 px-3 d-flex flex-column justify-content-center border border-left-0">';                      
                     
@@ -55,7 +55,7 @@
                         }
                     }
                     
-                    echo '<small class="text-body">'. $company. '</small>';
+                    echo '<small class="text-body">'. esc_html( $company ). '</small>';
                     echo '</div>';
 
                     echo '</div>';                       

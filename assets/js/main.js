@@ -33,8 +33,14 @@
     });
 
 
-    // Main News carousel
-    $(".main-carousel").owlCarousel({
+    // Initialize Owl Carousels once DOM and plugin are ready
+    $(document).ready(function () {
+        if (!$.fn.owlCarousel) {
+            return;
+        }
+
+        // Main News carousel
+        $(".main-carousel").owlCarousel({
         autoplay: true,
         smartSpeed: 1500,
         items: 1,
@@ -157,6 +163,7 @@
                 items:4
             }
         }
+        });
     });
     
 })(jQuery);

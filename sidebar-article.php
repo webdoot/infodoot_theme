@@ -40,7 +40,7 @@
                         $img_alt = get_post_meta($img_post_id, '_wp_attachment_image_alt', true);
 
                         echo '<div class="d-flex align-items-center bg-white mb-3" style="height: 110px;">';
-                        echo '<img class="img-fluid" src="'. get_the_post_thumbnail_url($post, 'thumbnail'). '" alt="'.$img_alt.'" width="110" height="110">';
+                        echo '<img class="img-fluid" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'thumbnail') ). '" alt="'. esc_attr( (string) $img_alt ). '" width="110" height="110" loading="lazy">';
                         echo '<div class="w-100 h-100 px-3 d-flex flex-column justify-content-center border border-left-0">';
 
                         echo '<div class="mb-2">';
@@ -53,14 +53,14 @@
                                 // Total no of category to display must be upto 3
                                 if ($cat_count <= 1) {
                                     echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-1 mr-2"
-                                href="' . $category_link . '">' . $category_name . '</a>';
+                                href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
                                 }
                             }
                         }
-                        echo '<small class="text-body">'. $date. '</small>';
+                        echo '<small class="text-body">'. esc_html( $date ). '</small>';
                         echo '</div>';  
                         
-                        echo '<a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="'. $url .'">'. $title .'</a>'; 
+                        echo '<a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="'. esc_url( $url ) .'">'. esc_html( $title ) .'</a>'; 
 
                         echo '</div>';                       
                         echo '</div>';                        

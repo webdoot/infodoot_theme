@@ -3,6 +3,13 @@
  * @package DOOT
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// Remove WordPress version meta tag for security.
+remove_action( 'wp_head', 'wp_generator' );
+
 if ( ! function_exists( 'doot_setup' ) ) {
 	/**
 	 * This function is hooked into the after_setup_theme hook, which
@@ -165,27 +172,31 @@ add_action('customize_register', 'doot_customize_register');
  */
 if ( ! function_exists( 'doot_scripts' ) ) {
 	function doot_scripts() {
+		$theme_version = wp_get_theme()->get( 'Version' );
+
 		// Styles
-		wp_enqueue_style( 'google-font', 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap' );	
-		wp_enqueue_style( 'font-awesome', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.0/css/all.min.css' );	
-		wp_enqueue_style( 'bootstrap', get_template_directory_uri() . '/assets/css/bootstrap.min.css');	
-		wp_enqueue_style( 'owl-carousel', get_template_directory_uri() . '/assets/lib/owlcarousel/assets/owl.carousel.min.css');
-		wp_enqueue_style( 'custom', get_template_directory_uri() . '/assets/css/custom.css');			
+		wp_enqueue_style( 'google-font', 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap', array(), null );	
+		wp_enqueue_style( 'font-awesome', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.0/css/all.min.css', array(), '5.15.0' );	
+		wp_enqueue_style( 'bootstrap', get_template_directory_uri() . '/assets/css/bootstrap.min.css', array(), '4.4.1' );	
+		wp_enqueue_style( 'owl-carousel', get_template_directory_uri() . '/assets/lib/owlcarousel/assets/owl.carousel.min.css', array(), '2.2.1' );
+		wp_enqueue_style( 'custom', get_template_directory_uri() . '/assets/css/custom.css', array( 'bootstrap', 'owl-carousel' ), $theme_version );			
 		
 		// Scripts				
-		wp_enqueue_script( 'bootstrap', 'https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js', array('jquery'), false, true);
-		wp_enqueue_script( 'easing', get_template_directory_uri() . '/assets/lib/easing/easing.min.js', array(), false, true);
-		wp_enqueue_script( 'owl-carousel', get_template_directory_uri() . '/assets/lib/owlcarousel/owl.carousel.min.js', array(), false, true);
-		wp_enqueue_script( 'main', get_template_directory_uri() . '/assets/js/main.js', array(), false, true);	
+		wp_enqueue_script( 'bootstrap', 'https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js', array( 'jquery' ), '4.4.1', true );
+		wp_enqueue_script( 'easing', get_template_directory_uri() . '/assets/lib/easing/easing.min.js', array( 'jquery' ), '1.4.1', true );
+		wp_enqueue_script( 'owl-carousel', get_template_directory_uri() . '/assets/lib/owlcarousel/owl.carousel.min.js', array( 'jquery' ), '2.2.1', true );
+		wp_enqueue_script( 'main', get_template_directory_uri() . '/assets/js/main.js', array( 'jquery', 'easing', 'owl-carousel' ), $theme_version, true );	
 
-		// contact form
-		wp_enqueue_script( 'contact-form-script', get_template_directory_uri() . '/assets/js/contact-form.js', array('jquery-form'), '1.0', true );
+		// contact form (load only on contact page)
+		if ( is_page( 'contact' ) || is_page_template( 'page-contact.php' ) ) {
+			wp_enqueue_script( 'contact-form-script', get_template_directory_uri() . '/assets/js/contact-form.js', array( 'jquery', 'jquery-form' ), $theme_version, true );
 
-	    // Pass the admin-ajax.php URL and nonce to the JavaScript file
-	    wp_localize_script( 'contact-form-script', 'contact_form_params', array(
-	        'ajax_url' => admin_url( 'admin-ajax.php' ),
-	        'nonce'    => wp_create_nonce( 'contact_form_submit' )
-	    ));		
+			// Pass the admin-ajax.php URL and nonce to the JavaScript file
+			wp_localize_script( 'contact-form-script', 'contact_form_params', array(
+				'ajax_url' => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'contact_form_submit' )
+			));
+		}		
 	}
 }
 add_action( 'wp_enqueue_scripts', 'doot_scripts' );
@@ -202,7 +213,7 @@ add_filter( 'excerpt_length', 'doot_post_excerpt_length', 999 );
 /**
  * Custom comment display area: Here a separate function were made to use in comment section
  */
-function doot_comment ($comment_obj, $level=0) {
+function doot_comment ( $comment_obj, $level = 0, $grouped_comments = null ) {
 	$max_level = 2;
 	// Parent comment
 	if ($level == 0) {
@@ -211,7 +222,7 @@ function doot_comment ($comment_obj, $level=0) {
 	else {
 		echo '<div class="media">';
 	}    
-    echo '<img src="' . esc_url( get_avatar_url( $comment_obj ) ) . '" alt="Image" class="img-fluid mr-3 mt-1" style="width: 45px;">';
+    echo '<img src="' . esc_url( get_avatar_url( $comment_obj ) ) . '" alt="' . esc_attr( $comment_obj->comment_author ) . '" class="img-fluid mr-3 mt-1" style="width: 45px;" loading="lazy">';
     echo '<div class="media-body">';
     echo '<h6><a class="text-secondary font-weight-bold" href="">' . esc_html( $comment_obj->comment_author ) . '</a> <small><i>' . esc_html( mysql2date( get_option( 'date_format' ), $comment_obj->comment_date ) ) . '</i></small></h6>';
     echo '<p>' . wp_kses_post( $comment_obj->comment_content ) . '</p>';
@@ -220,15 +231,20 @@ function doot_comment ($comment_obj, $level=0) {
 	}
 
     // Child comment
-    $args = array(
-	    'parent' => $comment_obj->comment_ID, // Retrieve replies
-	    'status' => 'approve', // Retrieve only approved replies
-	);
-	foreach (get_comments($args) as $comment) {	
-		if ($level >= $max_level) {
-			break; 		// Comment goes upto lavel 2
+    if ( $level < $max_level ) {
+		if ( is_array( $grouped_comments ) ) {
+			$children = isset( $grouped_comments[ (int) $comment_obj->comment_ID ] ) ? $grouped_comments[ (int) $comment_obj->comment_ID ] : array();
+		} else {
+			$children = get_comments( array(
+				'post_id' => $comment_obj->comment_post_ID,
+				'parent'  => $comment_obj->comment_ID,
+				'status'  => 'approve',
+				'order'   => 'ASC',
+			) );
 		}
-		doot_comment($comment, $level + 1);
+		foreach ( $children as $comment ) {
+			doot_comment( $comment, $level + 1, $grouped_comments );
+		}
 	}
     echo '</div>';
     echo '</div>';
@@ -246,8 +262,8 @@ function doot_comment_form () {
 			'title_reply_before' => '',
 			'title_reply_after'  => '',
 			'class_form' 		 => '',
-		    'comment_field' 	 => '<div class="form-group"> <label for="message">' . _x( 'Comment*', 'noun', 'doot' ) . '</label><textarea id="comment" name="comment" cols="30" rows="8" maxlength="1200" class="form-control" required="required"></textarea></div>',
-		    'logged_in_as' 		 => '<div class="form-group"><label>' . sprintf( __( 'Logged in as <a href="%1$s" class="text-secondary font-weight-bold">%2$s</a>. <a href="%3$s" title="Log out of this account" class="text-reset font-italic">Log out?</a>', 'doot' ), admin_url( 'profile.php' ), wp_get_current_user()->display_name, wp_logout_url( apply_filters( 'the_permalink', get_permalink( ) ) ) ) . '</label></div>',
+		    'comment_field' 	 => '<div class="form-group"> <label for="comment">' . esc_html_x( 'Comment*', 'noun', 'doot' ) . '</label><textarea id="comment" name="comment" cols="30" rows="8" maxlength="1200" class="form-control" required="required"></textarea></div>',
+		    'logged_in_as' 		 => '<div class="form-group"><label>' . sprintf( __( 'Logged in as <a href="%1$s" class="text-secondary font-weight-bold">%2$s</a>. <a href="%3$s" title="Log out of this account" class="text-reset font-italic">Log out?</a>', 'doot' ), esc_url( admin_url( 'profile.php' ) ), esc_html( wp_get_current_user()->display_name ), esc_url( wp_logout_url( apply_filters( 'the_permalink', get_permalink() ) ) ) ) . '</label></div>',
 		    'class_submit' 		 => 'btn btn-primary font-weight-semi-bold py-2 px-3',
 		    'submit_field' 		 => '<div class="form-group mb-0">%1$s %2$s</div>',
 		    'label_submit' 		 => 'Leave a comment',	
@@ -325,15 +341,23 @@ function doot_contact_form() {
     $email   = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
     $message = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
 
-    // Perform any desired actions with the form data
-    // Send an email, save to database, etc.
+    if ( '' === $name || '' === $message || ! is_email( $email ) ) {
+        wp_send_json_error( 'Please provide a valid name, email, and message.' );
+    }
 
-    // Example: Send an email using wp_mail()
+    // Send an email using wp_mail()
     $to      = 'mail@infodoot.com';
-    $subject = 'Contact Form Submission: '. $name;
-    $body    = "Name: $name <br> Email: $email <br><br> Message: $message";
-    $headers = array( 'Content-Type: text/html; charset=UTF-8' );
-    wp_mail( $to, $subject, $body, $headers );
+    $subject = 'Contact Form Submission: ' . $name;
+    $body    = 'Name: ' . esc_html( $name ) . '<br>Email: ' . esc_html( $email ) . '<br><br>Message:<br>' . nl2br( esc_html( $message ) );
+    $headers = array(
+        'Content-Type: text/html; charset=UTF-8',
+        'Reply-To: ' . $name . ' <' . $email . '>',
+    );
+    $sent = wp_mail( $to, $subject, $body, $headers );
+
+    if ( ! $sent ) {
+        wp_send_json_error( 'Unable to send message. Please try again later.' );
+    }
 
     // Return success message
     wp_send_json_success( 'Message sent successfully.' );

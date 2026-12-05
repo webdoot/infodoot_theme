@@ -32,7 +32,7 @@
 		                            $img_alt = get_post_meta($img_post_id, '_wp_attachment_image_alt', true);
 
 	                            	echo '<div class="position-relative overflow-hidden" style="height: 500px;">';
-	                                echo '<img class="img-fluid h-100" src="'. get_the_post_thumbnail_url($post, 'full'). '" alt="' .$img_alt. '" style="object-fit: cover;">';
+	                                echo '<img class="img-fluid h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="' . esc_attr( (string) $img_alt ) . '" style="object-fit: cover;">';
 	                                echo '<div class="overlay">';
 	                                echo '<div class="mb-2">';
 
@@ -44,14 +44,14 @@
 	                                        $cat_count++;
 	                                        // Total no of category to display must be upto 3
 	                                        if ($cat_count <= 6) {
-	                                            echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . $category_link . '">' . $category_name . '</a>';
+	                                            echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
 	                                        }
 	                                    }
 	                                }
 
-	                                echo '<span class="text-white" href="">' .$date. '</span>';
+	                                echo '<span class="text-white">' . esc_html( $date ) . '</span>';
 	                                echo '</div>';
-	                                echo '<a class="h2 m-0 text-white text-uppercase font-weight-bold" href="' .$url. '">' .$title. '</a>'; 
+	                                echo '<a class="h2 m-0 text-white text-uppercase font-weight-bold" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>'; 
 	                                echo '</div>'; 
 	                                echo '</div>';	                                
 			                    }			                    
@@ -84,7 +84,7 @@
 
 	                                echo '<div class="col-md-6 px-0">';
 	                                echo '<div class="position-relative overflow-hidden" style="height: 250px;">';
-	                                echo '<img class="img-fluid w-100 h-100" src="'. get_the_post_thumbnail_url($post, 'full'). '" alt="' .$img_alt. '" style="object-fit: cover;">';                                
+	                                echo '<img class="img-fluid w-100 h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="' . esc_attr( (string) $img_alt ) . '" style="object-fit: cover;">';                                
 	                                echo '<div class="overlay">';                                
 	                                echo '<div class="mb-2">';
 
@@ -97,14 +97,14 @@
 	                                        // Total no of category to display must be upto 3
 	                                        if ($cat_count <= 3) {
 	                                            echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2"
-	                                        href="' . $category_link . '">' . $category_name . '</a>';
+	                                        href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
 	                                        }
 	                                    }
 	                                }
 	                                
-	                                echo '<small class="text-white">'. $date. '</small>';
+	                                echo '<small class="text-white">'. esc_html( $date ). '</small>';
 	                                echo '</div>';
-	                                echo '<a class="h6 m-0 text-white text-uppercase font-weight-semi-bold" href="'. $url .'">'. $title .'</a>';
+	                                echo '<a class="h6 m-0 text-white text-uppercase font-weight-semi-bold" href="'. esc_url( $url ) .'">'. esc_html( $title ) .'</a>';
 	                                echo '</div>';
 	                                echo '</div>';                        
 	                                echo '</div>';  
@@ -142,7 +142,7 @@
 			                            	$title = max_len($post->post_title, 60);
 				                            $url = get_permalink($post);
 
-	                                        echo '<div class="text-truncate"><a class="text-white text-uppercase font-weight-semi-bold" href="' . $url . '">' . $title . '</a></div>';
+	                                        echo '<div class="text-truncate"><a class="text-white text-uppercase font-weight-semi-bold" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></div>';
 	                                    }
                                     }                                    
                                 } else {

@@ -14,14 +14,14 @@
             </div>
             <div class="col-lg-4 col-md-6 mb-5">
                 <h5 class="mb-4 text-white text-uppercase font-weight-bold">Important Links</h5>
-                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_html(get_bloginfo('url')) . '/about'; ?>">About</a></p>
-                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_html(get_bloginfo('url')) . '/contact'; ?>">Contact</a></p>
+                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_url( home_url( '/about' ) ); ?>">About</a></p>
+                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_url( home_url( '/contact' ) ); ?>">Contact</a></p>
             </div>
             <div class="col-lg-4 col-md-6 mb-5">
                 <h5 class="mb-4 text-white text-uppercase font-weight-bold">Other Links</h5>
-                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_html(get_bloginfo('url')) . '/dmca'; ?>">DMCA</a></p>
-                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_html(get_bloginfo('url')) . '/disclaimer'; ?>">Disclaimer</a></p>
-                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_html(get_bloginfo('url')) . '/privacy-policy'; ?>">Privacy Policy</a></p>
+                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_url( home_url( '/dmca' ) ); ?>">DMCA</a></p>
+                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_url( home_url( '/disclaimer' ) ); ?>">Disclaimer</a></p>
+                <p class="font-weight-medium"><a class="light-gray" href="<?php echo esc_url( home_url( '/privacy-policy' ) ); ?>">Privacy Policy</a></p>
             </div>
         </div>
     </div>

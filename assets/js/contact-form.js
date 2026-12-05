@@ -18,17 +18,23 @@ jQuery(document).ready(function($) {
             data: formData,
             dataType: 'json',
             success: function(response) {
-                // Display success message
-                $('#response-message').html('<p class="text-success">' + response.data + '</p>');
+                var $msg = $('<p></p>');
+                if (response && response.success) {
+                    $msg.addClass('text-success').text(response.data || 'Message sent successfully.');
+                    $('#contact-form')[0].reset();
+                } else {
+                    $msg.addClass('text-danger').text((response && response.data) ? response.data : 'Unable to send message.');
+                }
+                $('#response-message').empty().append($msg);
             },
-            error: function(xhr, status, error) {
-                // Display error message
-                $('#response-message').html('<p class="text-danger">' + xhr.responseText + '</p>');
+            error: function() {
+                $('#response-message').empty().append(
+                    $('<p class="text-danger"></p>').text('An error occurred. Please try again.')
+                );
             },
             complete: function() {
                 // Remove loading class from form
                 $('#contact-form').removeClass('loading');
-                $('#contact-form')[0].reset();
             }
         });
     });

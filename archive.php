@@ -36,7 +36,7 @@
                             <div class="col-lg-6">
                                 <div class="position-relative mb-3">
                                     <?php if (has_post_thumbnail()) { ?>
-                                        <img class="img-fluid w-100" src="<?php echo get_the_post_thumbnail_url(); ?>" alt="<?php the_title(); ?>" style="object-fit: cover;">
+                                        <img class="img-fluid w-100" src="<?php echo esc_url( (string) get_the_post_thumbnail_url() ); ?>" alt="<?php the_title_attribute(); ?>" style="object-fit: cover;" loading="lazy">
                                     <?php } ?>
                                     
                                     <div class="bg-white border border-top-0 p-4">
@@ -49,9 +49,9 @@
                                                     }
                                                 }
                                             ?>                                            
-                                            <small> <?php echo get_the_date(); ?> </small>
+                                            <small> <?php echo esc_html( get_the_date() ); ?> </small>
                                         </div>
-                                        <a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="<?php echo get_permalink() ?>"> <?php the_title(); ?> </a>
+                                        <a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="<?php echo esc_url( get_permalink() ); ?>"> <?php the_title(); ?> </a>
                                         <?php the_excerpt(); ?> 
                                     </div>
                                 </div>
@@ -71,9 +71,9 @@
                                                     }
                                                 }
                                             ?>                                            
-                                            <small> <?php echo get_the_date(); ?> </small>
+                                            <small> <?php echo esc_html( get_the_date() ); ?> </small>
                                         </div>
-                                        <a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="<?php echo get_permalink() ?>"><?php the_title(); ?></a>
+                                        <a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="<?php echo esc_url( get_permalink() ); ?>"><?php the_title(); ?></a>
                                         <?php the_excerpt(); ?> 
                                     </div>                                    
                                 </div>

@@ -28,7 +28,7 @@
                         $random_categories = get_the_category($random_post);
 
                         echo '<div class="position-relative overflow-hidden" style="height: 300px;">';
-                        echo '<img class="img-fluid h-100" src="'. get_the_post_thumbnail_url($random_post, 'full'). '" alt="'.$random_title.'" style="object-fit: cover;">';
+                        echo '<img class="img-fluid h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($random_post, 'full') ). '" alt="'. esc_attr( $random_title ). '" style="object-fit: cover;" loading="lazy">';
                         echo '<div class="overlay">';
                         echo '<div class="mb-2">';
 
@@ -41,14 +41,14 @@
                                 // Total no of category to display must be upto 1
                                 if ($cat_count <= 1) {
                                     echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2"
-                                href="' . $category_link . '">' . $category_name . '</a>';
+                                href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
                                 }
                             }
                         }
                         
-                        echo '<small class="text-white">'. get_the_date('', $random_post). '</small>';
+                        echo '<small class="text-white">'. esc_html( get_the_date('', $random_post) ). '</small>';
                         echo '</div>';
-                        echo '<a class="h6 m-0 text-white text-uppercase font-weight-semi-bold" href="'. $random_url .'">'. $random_title .'</a>';
+                        echo '<a class="h6 m-0 text-white text-uppercase font-weight-semi-bold" href="'. esc_url( $random_url ) .'">'. esc_html( $random_title ) .'</a>';
                         echo '</div>';
                         echo '</div>';                        
                     }
@@ -84,7 +84,7 @@
                             $count = 0; // Initialize the count variable
                             foreach ($posts as $post) {
                                 $title = max_len($post->post_title, 28);
-                                $excerpt= get_the_excerpt();
+                                $excerpt= get_the_excerpt($post);
                                 $url = get_permalink($post);
                                 $categories = get_the_category($post);
 
@@ -92,7 +92,7 @@
                                 if ($count <= 4) {     
                                     echo '<div class="col-lg-6">';
                                     echo '<div class="position-relative mb-3">';
-                                    echo '<img class="img-fluid w-100" src="'. get_the_post_thumbnail_url($post, 'full'). '" alt="'.$title.'" style="object-fit: cover;">';
+                                    echo '<img class="img-fluid w-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="'. esc_attr( $title ). '" style="object-fit: cover;" loading="lazy">';
                                     echo '<div class="bg-white border border-top-0 p-4">';
                                     echo '<div class="mb-2">';
 
@@ -104,15 +104,15 @@
                                             $cat_count++;
                                             // Total no of category to display must be upto 2
                                             if ($cat_count <= 2) {
-                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . $category_link . '">' . $category_name . '</a>';
+                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
                                             }
                                         }
                                     }
 
-                                    echo '<small>'. get_the_date('', $post). '</small>';
+                                    echo '<small>'. esc_html( get_the_date('', $post) ). '</small>';
                                     echo '</div>';
-                                    echo '<a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="'. $url .'">'. $title .'</a>';
-                                    echo $excerpt;
+                                    echo '<a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="'. esc_url( $url ) .'">'. esc_html( $title ) .'</a>';
+                                    echo wp_kses_post( $excerpt );
                                     echo '</div>';
                                     echo '</div>';   
                                     echo '</div>'; 
@@ -120,7 +120,7 @@
                                 elseif ($count <= 8) {
                                     echo '<div class="col-lg-6">';
                                     echo '<div class="position-relative mb-3">';
-                                    echo '<img class="img-fluid w-100" src="'. get_the_post_thumbnail_url($post, 'full'). '" alt="'.$title.'" style="object-fit: cover;">';
+                                    echo '<img class="img-fluid w-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="'. esc_attr( $title ). '" style="object-fit: cover;" loading="lazy">';
                                     echo '<div class="bg-white border border-top-0 p-4">';
                                     echo '<div class="mb-2">';
 
@@ -132,14 +132,14 @@
                                             $cat_count++;
                                             // Total no of category to display must be upto 2
                                             if ($cat_count <= 2) {
-                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . $category_link . '">' . $category_name . '</a>';
+                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
                                             }
                                         }
                                     }
 
-                                    echo '<small>'. get_the_date('', $post). '</small>';
+                                    echo '<small>'. esc_html( get_the_date('', $post) ). '</small>';
                                     echo '</div>';
-                                    echo '<a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="'. $url .'">'. $title .'</a>';
+                                    echo '<a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="'. esc_url( $url ) .'">'. esc_html( $title ) .'</a>';
                                     echo '</div>';
                                     echo '</div>';   
                                     echo '</div>'; 
@@ -147,7 +147,7 @@
                                 elseif ($count <= 12) {
                                     echo '<div class="col-lg-6">';
                                     echo '<div class="d-flex align-items-center bg-white mb-3" style="height: 110px;">';
-                                    echo '<img class="img-fluid" src="'. get_the_post_thumbnail_url($post, 'thumbnail'). '" alt="'.$title.'" width="110" height="110">';
+                                    echo '<img class="img-fluid" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'thumbnail') ). '" alt="'. esc_attr( $title ). '" width="110" height="110" loading="lazy">';
                                     echo '<div class="w-100 h-100 px-3 d-flex flex-column justify-content-center border border-left-0">';
                                     echo '<div class="mb-2">';
 
@@ -159,14 +159,14 @@
                                             $cat_count++;
                                             // Total no of category to display must be upto 2
                                             if ($cat_count <= 1) {
-                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-1 mr-2" href="' . $category_link . '">' . $category_name . '</a>';
+                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-1 mr-2" href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
                                             }
                                         }
                                     }
 
-                                    echo '<small>'. get_the_date('', $post). '</small>';
+                                    echo '<small>'. esc_html( get_the_date('', $post) ). '</small>';
                                     echo '</div>';
-                                    echo '<a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="'. $url .'">'. $title .'</a>';
+                                    echo '<a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="'. esc_url( $url ) .'">'. esc_html( $title ) .'</a>';
                                     echo '</div>';
                                     echo '</div>';   
                                     echo '</div>'; 
@@ -185,19 +185,20 @@
                                             $cat_count++;
                                             // Total no of category to display must be upto 2
                                             if ($cat_count <= 1) {
-                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-1 mr-2" href="' . $category_link . '">' . $category_name . '</a>';
+                                                echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-1 mr-2" href="' . esc_url( $category_link ) . '">' . esc_html( $category_name ) . '</a>';
                                             }
                                         }
                                     }
 
-                                    echo '<small>'. get_the_date('', $post). '</small>';
+                                    echo '<small>'. esc_html( get_the_date('', $post) ). '</small>';
                                     echo '</div>';
-                                    echo '<a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="'. $url .'">'. $title .'</a>';
+                                    echo '<a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="'. esc_url( $url ) .'">'. esc_html( $title ) .'</a>';
                                     echo '</div>';
                                     echo '</div>';   
                                     echo '</div>'; 
                                 }
                             }  // foreach
+                            wp_reset_postdata();
                         }
                         else {
                             echo '<div class="col-12">';
