@@ -255,23 +255,30 @@ function doot_comment ( $comment_obj, $level = 0, $grouped_comments = null ) {
 	}
 
     // Child comment
-    if ( $level < $max_level ) {
-		if ( is_array( $grouped_comments ) ) {
-			$children = isset( $grouped_comments[ (int) $comment_obj->comment_ID ] ) ? $grouped_comments[ (int) $comment_obj->comment_ID ] : array();
-		} else {
-			$children = get_comments( array(
-				'post_id' => $comment_obj->comment_post_ID,
-				'parent'  => $comment_obj->comment_ID,
-				'status'  => 'approve',
-				'order'   => 'ASC',
-			) );
-		}
+    if ( is_array( $grouped_comments ) ) {
+		$children = isset( $grouped_comments[ (int) $comment_obj->comment_ID ] ) ? $grouped_comments[ (int) $comment_obj->comment_ID ] : array();
+	} else {
+		$children = get_comments( array(
+			'post_id' => $comment_obj->comment_post_ID,
+			'parent'  => $comment_obj->comment_ID,
+			'status'  => 'approve',
+			'orderby' => array( 'comment_date_gmt' => 'ASC', 'comment_ID' => 'ASC' ),
+		) );
+	}
+	if ( $level < $max_level ) {
 		foreach ( $children as $comment ) {
 			doot_comment( $comment, $level + 1, $grouped_comments );
 		}
+		echo '</div>';
+		echo '</div>';
+	} else {
+		// At max indentation level, close this comment first and render any deeper replies at the same level.
+		echo '</div>';
+		echo '</div>';
+		foreach ( $children as $comment ) {
+			doot_comment( $comment, $max_level, $grouped_comments );
+		}
 	}
-    echo '</div>';
-    echo '</div>';
 }
 
 /**

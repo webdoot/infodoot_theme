@@ -15,7 +15,7 @@
 	    		$all_comments = get_comments( array(
 				    'post_id' => get_the_ID(),
 				    'status'  => 'approve',
-				    'order'   => 'ASC',
+				    'orderby' => array( 'comment_date_gmt' => 'ASC', 'comment_ID' => 'ASC' ),
 				) );
 				$grouped_comments = array();
 				foreach ( $all_comments as $c ) {
