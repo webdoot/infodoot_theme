@@ -445,6 +445,74 @@ if ( ! function_exists( 'doot_get_latest_version' ) ) {
 	}
 }
 
+/**
+ * Disable auto-linking of URLs in comments and reject comments with links or promotional content.
+ */
+remove_filter( 'comment_text', 'make_clickable', 9 );
+
+if ( ! function_exists( 'doot_reject_links_and_promo_comments' ) ) {
+	function doot_reject_links_and_promo_comments( $commentdata ) {
+		// Allow site moderators/admins to post links if needed.
+		if ( current_user_can( 'moderate_comments' ) ) {
+			return $commentdata;
+		}
+
+		$content    = isset( $commentdata['comment_content'] ) ? (string) $commentdata['comment_content'] : '';
+		$author_url = isset( $commentdata['comment_author_url'] ) ? trim( (string) $commentdata['comment_author_url'] ) : '';
+
+		// Block author website URL field if supplied.
+		if ( '' !== $author_url ) {
+			$commentdata['comment_author_url'] = '';
+		}
+
+		// Detect HTML links, URLs, or common domain patterns.
+		$link_pattern = '/(<a\b|href\s*=|https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|info|biz|io|co|in|xyz|top|click|link|shop|online|site|store|vip|tk|ml|ga|cf)\b)/i';
+		if ( preg_match( $link_pattern, $content ) ) {
+			wp_die(
+				esc_html__( 'Links and URLs are not allowed in comments.', 'doot' ),
+				esc_html__( 'Comment Rejected', 'doot' ),
+				array(
+					'response'  => 403,
+					'back_link' => true,
+				)
+			);
+		}
+
+		// Detect common promotional / spam phrases (customize as needed).
+		$promo_terms = array(
+			'buy now',
+			'click here',
+			'promo code',
+			'coupon code',
+			'discount code',
+			'earn money',
+			'make money',
+			'whatsapp',
+			'telegram',
+			'casino',
+			'betting',
+			'seo service',
+			'backlinks',
+		);
+
+		foreach ( $promo_terms as $term ) {
+			if ( false !== stripos( $content, $term ) ) {
+				wp_die(
+					esc_html__( 'Promotional content is not allowed in comments.', 'doot' ),
+					esc_html__( 'Comment Rejected', 'doot' ),
+					array(
+						'response'  => 403,
+						'back_link' => true,
+					)
+				);
+			}
+		}
+
+		return $commentdata;
+	}
+}
+add_filter( 'preprocess_comment', 'doot_reject_links_and_promo_comments' );
+
 
 
 
