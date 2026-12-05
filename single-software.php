@@ -55,18 +55,19 @@
                 <div class="position-relative mb-3" id="post-<?php the_ID(); ?>">                    
                     <div class="bg-white border border-top-0 p-4">
 
+                        <?php $latest_version = doot_get_latest_version(); ?>
                         <div class="row">
                             <div class="col-md-2 text-center">
-                                <img class="img-fluid" src="<?php echo get_the_post_thumbnail_url($post, 'thumbnail'); ?>" alt="logo" width="80" height="80">
+                                <img class="img-fluid" src="<?php echo esc_url( (string) get_the_post_thumbnail_url($post, 'thumbnail') ); ?>" alt="logo" width="80" height="80">
                             </div>
                             <div class="col-md-8">
-                                <h1 class="h4 mt-md-2 mt-3 text-secondary text-uppercase font-weight-bold"><?php echo max_len(get_the_title(), 40); ?> for Windows <span class="ml-2 text-muted font-weight-normal"> <?php echo end(get_field('versions'))["text"]; ?> </span> </h1>
+                                <h1 class="h4 mt-md-2 mt-3 text-secondary text-uppercase font-weight-bold"><?php echo esc_html( max_len(get_the_title(), 40) ); ?> for Windows <span class="ml-2 text-muted font-weight-normal"> <?php echo esc_html( $latest_version['text'] ); ?> </span> </h1>
 
-                                <a class="h5 mt-2" href="<?php echo get_field('company_url'); ?>" style="color:#0059b3"><?php echo get_field('company'); ?> </a> 
-                                <span class="h5 text-uppercase mt-2 mr-3"> (<?php echo get_field('licence'); ?>) </span>
+                                <a class="h5 mt-2" href="<?php echo esc_url( (string) ( function_exists('get_field') ? get_field('company_url') : '' ) ); ?>" style="color:#0059b3"><?php echo esc_html( (string) ( function_exists('get_field') ? get_field('company') : '' ) ); ?> </a> 
+                                <span class="h5 text-uppercase mt-2 mr-3"> (<?php echo esc_html( (string) ( function_exists('get_field') ? get_field('licence') : '' ) ); ?>) </span>
                                 <?php
                                     $categories = get_the_terms(get_the_ID(), 'software-category');
-                                    if (!empty($categories)) {
+                                    if (!empty($categories) && !is_wp_error($categories)) {
                                         foreach ($categories as $category) {
                                             echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 my-1 mr-2" href="'. esc_url(get_category_link($category->term_id)) . '">' . esc_html($category->name) . '</a>';
                                         }
@@ -74,7 +75,7 @@
                                 ?>
                             </div>
                             <div class="col-md-2">
-                                <a class="btn btn-success my-3" href="<?php echo end(get_field('versions'))["url"]; ?>"> Download for Window </a>
+                                <a class="btn btn-success my-3" href="<?php echo esc_url( $latest_version['url'] ); ?>"> Download for Window </a>
                             </div>
                         </div>
                         <hr> 
@@ -108,8 +109,8 @@
                                             <th>Available languages</th>
                                             <td>
                                                 <?php 
-                                                $langs = get_field('language_avl');
-                                                if ($langs) {
+                                                $langs = function_exists('get_field') ? get_field('language_avl') : array();
+                                                if (is_array($langs) && !empty($langs)) {
                                                     foreach ($langs as $key => $value) {
                                                         if ($key==0) {
                                                             echo $value ;
@@ -126,8 +127,8 @@
                                             <th>Requirements</th>
                                             <td>
                                                 <?php 
-                                                $platforms = get_field('requirements');
-                                                if ($platforms) {
+                                                $platforms = function_exists('get_field') ? get_field('requirements') : array();
+                                                if (is_array($platforms) && !empty($platforms)) {
                                                     foreach ($platforms as $key => $value) {
                                                         if ($key==0) {
                                                             echo $value ;
@@ -153,8 +154,8 @@
                         <h4 class="mt-4 mb-3">Screenshots:</h4>
                         <div class="row">
                         <?php 
-                            $screenshots = get_field('screenshots');
-                            if ($screenshots) {
+                            $screenshots = function_exists('get_field') ? get_field('screenshots') : array();
+                            if (is_array($screenshots) && !empty($screenshots)) {
                                 foreach ($screenshots as $value) {
                                     echo '<div class="col-md-4"> <img src="'. $value. '" class="img-fluid" alt="screenshot"> </div>';
                                 }                                            
@@ -168,12 +169,14 @@
                             <div class="col-12">
                                 <table class="table table-bordered text-secondary">
                                 <?php 
-                                    $versions = get_field('versions');
-                                    if ($versions) {
+                                    $versions = function_exists('get_field') ? get_field('versions') : array();
+                                    if (is_array($versions) && !empty($versions)) {
                                         foreach (array_reverse($versions) as $value) {
+                                            $ver_text = isset($value['text']) ? $value['text'] : '';
+                                            $ver_url  = isset($value['url']) ? $value['url'] : '';
                                             echo '<tr>';
-                                            echo '<td>'. get_the_title(). ' '. $value['text']. '</td>';
-                                            echo '<td> <a class="text-success my-3" href="'. $value["url"]. '"> Download </a> </td>';
+                                            echo '<td>'. esc_html( get_the_title(). ' '. $ver_text ). '</td>';
+                                            echo '<td> <a class="text-success my-3" href="'. esc_url($ver_url). '"> Download </a> </td>';
                                             echo '</tr>';
                                         }                                            
                                     } 

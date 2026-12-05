@@ -35,17 +35,20 @@
         <div class="row align-items-center bg-white py-4 px-lg-5">
             <div class="col-lg-4">
             	<?php
-				if (function_exists('the_custom_logo')) {
-				    $custom_logo_id = get_theme_mod('custom_logo');
-				    $logo_url = wp_get_attachment_image_src($custom_logo_id, 'medium');
-				    $logo_url_mob = get_theme_mod('mobile_logo');
-				    $logo_width = 300;
-				    $logo_width_mob = 270;
+				$logo_url_mob   = get_theme_mod( 'mobile_logo', '' );
+				$logo_width     = 300;
+				$logo_width_mob = 270;
+				if ( function_exists( 'the_custom_logo' ) ) {
+				    $custom_logo_id = get_theme_mod( 'custom_logo' );
+				    $logo_url       = $custom_logo_id ? wp_get_attachment_image_src( $custom_logo_id, 'medium' ) : false;
+				    if ( ! empty( $logo_url ) && is_array( $logo_url ) ) {
 				?>
-				    <a href="<?php echo esc_url(home_url('/')); ?>" class="navbar-brand p-0 d-none d-lg-block" rel="home">
-				        <img src="<?php echo esc_url($logo_url[0]); ?>" alt="Logo" width="<?php echo esc_attr($logo_width); ?>" >
+				    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="navbar-brand p-0 d-none d-lg-block" rel="home">
+				        <img src="<?php echo esc_url( $logo_url[0] ); ?>" alt="Logo" width="<?php echo esc_attr( $logo_width ); ?>" >
 				    </a>
-				<?php } ?>               
+				<?php
+				    }
+				} ?>               
             </div>
             <div class="col-lg-8 text-center text-lg-right">                
                 <?php 
@@ -62,7 +65,9 @@
     <div class="container-fluid p-0">
         <nav class="navbar navbar-expand-lg bg-dark navbar-dark py-2 py-lg-0 px-lg-5">
             <a href="<?php echo esc_url(home_url('/')); ?>" class="navbar-brand d-block d-lg-none">
+                <?php if ( ! empty( $logo_url_mob ) ) : ?>
                 <img src="<?php echo esc_url($logo_url_mob); ?>" alt="Logo" width="<?php echo esc_attr($logo_width_mob); ?>" >
+                <?php endif; ?>
             </a>
             <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
                 <span class="navbar-toggler-icon"></span>

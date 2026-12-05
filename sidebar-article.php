@@ -22,14 +22,14 @@
 
         <?php
                 $posts_latest = get_posts(array(
-                    'order' => 'dec',
+                    'order' => 'DESC',
                     'posts_per_page' => 10,
                     // required by PVC
                     'suppress_filters' => false,
                     'orderby' => 'post_views',
                 ));
 
-                if (count($posts_latest)) {
+                if (!empty($posts_latest) && is_array($posts_latest)) {
                     foreach ($posts_latest as $post) {
                         $title = max_len($post->post_title, 26);
                         $url = get_permalink($post);

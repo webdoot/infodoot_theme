@@ -8,14 +8,14 @@
                         // $post_id_arr = [23,28,40];  // Require post ID for display
 
                     	$posts_head = get_posts(array(
-	                        'order' => 'dec',
+	                        'order' => 'DESC',
 	                        'posts_per_page' => 12,
 	                        // required by PVC
 	                        'suppress_filters' => false,
 	                        'orderby' => 'post_views',
 	                    ));
 
-	                    if (count($posts_head)) {
+	                    if (!empty($posts_head) && is_array($posts_head)) {
 	                    	$count = 0;
                             foreach ($posts_head as $post) {
                             	// counter increment 

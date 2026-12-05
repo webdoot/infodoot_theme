@@ -10,7 +10,11 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="section-title">                            
-                            <h1 class="h4 m-0 text-uppercase font-weight-bold">Software Category: <?php echo get_queried_object()->name; ?></h1>
+                            <?php
+                                $queried_obj = get_queried_object();
+                                $term_name   = isset( $queried_obj->name ) ? $queried_obj->name : '';
+                            ?>
+                            <h1 class="h4 m-0 text-uppercase font-weight-bold">Software Category: <?php echo esc_html( $term_name ); ?></h1>
                         </div>
                     </div>
 
@@ -36,15 +40,16 @@
                                         <div class="mb-2">                                            
                                             <?php 
                                                 $categories = get_the_terms(get_the_ID(), 'software-category');
-                                                if (!empty($categories)) {
+                                                if (!empty($categories) && !is_wp_error($categories)) {
                                                     foreach ($categories as $category) {
                                                         echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . esc_url(get_category_link($category->term_id)) . '">' . esc_html($category->name) . '</a>';
                                                     }
                                                 }
+                                                $latest_version = doot_get_latest_version();
                                             ?>                                            
-                                            <a class="mt-2" href="<?php echo get_field('company_url'); ?>" style="color:#0059b3"><?php echo get_field('company'); ?> </a>
+                                            <a class="mt-2" href="<?php echo esc_url( (string) ( function_exists('get_field') ? get_field('company_url') : '' ) ); ?>" style="color:#0059b3"><?php echo esc_html( (string) ( function_exists('get_field') ? get_field('company') : '' ) ); ?> </a>
                                         </div>
-                                        <a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="<?php echo get_permalink() ?>"> <?php echo max_len(get_the_title(), 26); ?> <span class="text-muted"> <?php echo end(get_field("versions"))["text"]; ?> </span> </a>
+                                        <a class="h4 d-block mb-3 text-secondary text-uppercase font-weight-bold" href="<?php echo esc_url( get_permalink() ); ?>"> <?php echo esc_html( max_len(get_the_title(), 26) ); ?> <span class="text-muted"> <?php echo esc_html( $latest_version['text'] ); ?> </span> </a>
                                         <?php the_excerpt(); ?> 
                                     </div>
                                 </div>
@@ -61,18 +66,19 @@
                                     </div>
 
                                     <div class="w-100 h-100 px-3 d-flex flex-column justify-content-center">
-                                        <a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="<?php echo get_permalink() ?>"> <?php echo max_len(get_the_title(), 26); ?> <span class="text-muted"> <?php echo end(get_field("versions"))["text"]; ?> </span> </a>
+                                        <?php $latest_version = doot_get_latest_version(); ?>
+                                        <a class="h6 m-0 text-secondary text-uppercase font-weight-bold" href="<?php echo esc_url( get_permalink() ); ?>"> <?php echo esc_html( max_len(get_the_title(), 26) ); ?> <span class="text-muted"> <?php echo esc_html( $latest_version['text'] ); ?> </span> </a>
 
                                         <div class="my-2">  
                                             <?php 
                                                 $categories = get_the_terms(get_the_ID(), 'software-category');
-                                                if (!empty($categories)) {
+                                                if (!empty($categories) && !is_wp_error($categories)) {
                                                     foreach ($categories as $category) {
                                                         echo '<a class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2" href="' . esc_url(get_category_link($category->term_id)) . '">' . esc_html($category->name) . '</a>';
                                                     }
                                                 }
                                             ?>                                            
-                                            <a class="mt-2" href="<?php echo get_field('company_url'); ?>" style="color:#0059b3"><?php echo get_field('company'); ?> </a>
+                                            <a class="mt-2" href="<?php echo esc_url( (string) ( function_exists('get_field') ? get_field('company_url') : '' ) ); ?>" style="color:#0059b3"><?php echo esc_html( (string) ( function_exists('get_field') ? get_field('company') : '' ) ); ?> </a>
                                         </div>
 
                                     </div>                      

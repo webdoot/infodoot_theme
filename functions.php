@@ -70,12 +70,11 @@ if ( ! function_exists( 'doot_setup' ) ) {
 		add_theme_support(
 			'html5',
 			array(
+				'search-form',
 				'comment-form',
 				'comment-list',
 				'gallery',
 				'caption',
-				'style',
-				'script',
 				'navigation-widgets',
 			)
 		);
@@ -100,10 +99,6 @@ if ( ! function_exists( 'doot_setup' ) ) {
 
 		// Add support for editor styles.
 		add_theme_support( 'editor-styles' );
-		
-		// Add support for custom units.
-		// This was removed in WordPress 5.6 but is still required to properly support WP 5.5.
-		add_theme_support( 'custom-units' );
 
 		// Remove feed icon link from legacy RSS widget.
 		add_filter( 'rss_widget_feed_link', '__return_empty_string' );
@@ -216,10 +211,10 @@ function doot_comment ($comment_obj, $level=0) {
 	else {
 		echo '<div class="media">';
 	}    
-    echo '<img src="' . get_avatar_url($comment_obj->user_id) . '" alt="Image" class="img-fluid mr-3 mt-1" style="width: 45px;">';
+    echo '<img src="' . esc_url( get_avatar_url( $comment_obj ) ) . '" alt="Image" class="img-fluid mr-3 mt-1" style="width: 45px;">';
     echo '<div class="media-body">';
-    echo '<h6><a class="text-secondary font-weight-bold" href="">' . $comment_obj->comment_author . '</a> <small><i>' . date(get_option('date_format'), strtotime($comment_obj->comment_date)) . '</i></small></h6>';
-    echo '<p>' . $comment_obj->comment_content . '</p>';
+    echo '<h6><a class="text-secondary font-weight-bold" href="">' . esc_html( $comment_obj->comment_author ) . '</a> <small><i>' . esc_html( mysql2date( get_option( 'date_format' ), $comment_obj->comment_date ) ) . '</i></small></h6>';
+    echo '<p>' . wp_kses_post( $comment_obj->comment_content ) . '</p>';
     if ($level != $max_level) {
 		// echo '<button class="btn btn-sm btn-outline-secondary">Reply</button>';
 	}
@@ -233,7 +228,7 @@ function doot_comment ($comment_obj, $level=0) {
 		if ($level >= $max_level) {
 			break; 		// Comment goes upto lavel 2
 		}
-		doot_comment($comment, ++$level);
+		doot_comment($comment, $level + 1);
 	}
     echo '</div>';
     echo '</div>';
@@ -251,8 +246,8 @@ function doot_comment_form () {
 			'title_reply_before' => '',
 			'title_reply_after'  => '',
 			'class_form' 		 => '',
-		    'comment_field' 	 => '<div class="form-group"> <label for="message">' . _x( 'Comment*', 'noun' ) . '</label><textarea id="comment" name="comment" cols="30" rows="8" maxlength="1200" class="form-control" required="required"></textarea></div>',
-		    'logged_in_as' 		 => '<div class="form-group"><label>' . sprintf( __( 'Logged in as <a href="%1$s" class="text-secondary font-weight-bold">%2$s</a>. <a href="%3$s" title="Log out of this account" class="text-reset font-italic">Log out?</a>' ), admin_url( 'profile.php' ), wp_get_current_user()->display_name, wp_logout_url( apply_filters( 'the_permalink', get_permalink( ) ) ) ) . '</label></div>',
+		    'comment_field' 	 => '<div class="form-group"> <label for="message">' . _x( 'Comment*', 'noun', 'doot' ) . '</label><textarea id="comment" name="comment" cols="30" rows="8" maxlength="1200" class="form-control" required="required"></textarea></div>',
+		    'logged_in_as' 		 => '<div class="form-group"><label>' . sprintf( __( 'Logged in as <a href="%1$s" class="text-secondary font-weight-bold">%2$s</a>. <a href="%3$s" title="Log out of this account" class="text-reset font-italic">Log out?</a>', 'doot' ), admin_url( 'profile.php' ), wp_get_current_user()->display_name, wp_logout_url( apply_filters( 'the_permalink', get_permalink( ) ) ) ) . '</label></div>',
 		    'class_submit' 		 => 'btn btn-primary font-weight-semi-bold py-2 px-3',
 		    'submit_field' 		 => '<div class="form-group mb-0">%1$s %2$s</div>',
 		    'label_submit' 		 => 'Leave a comment',	
@@ -265,8 +260,9 @@ function doot_comment_form () {
 		// Comment instruction: Logged out user
 		echo '<div class="bg-white border border-top-0 p-5">';
 		echo '<p class="text-secondary font-weight-semi-bold">You must be logged in to post a comment.</p>';
-		echo '<p> <a href="' . wp_login_url($_SERVER['REQUEST_URI']) . '" class="text-secondary font-italic">Log in</a> or ';
-		echo '<a href="' . wp_registration_url() . '" class="text-secondary font-italic">Register</a> to comment. </p>';
+		$redirect_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : home_url( '/' );
+		echo '<p> <a href="' . esc_url( wp_login_url( $redirect_uri ) ) . '" class="text-secondary font-italic">Log in</a> or ';
+		echo '<a href="' . esc_url( wp_registration_url() ) . '" class="text-secondary font-italic">Register</a> to comment. </p>';
 		echo '</div>';
 	}
 }
@@ -286,11 +282,11 @@ function doot_show_catagories($taxonomy_key='category'){
             '<a href="%1$s" alt="%2$s" class="btn btn-sm btn-outline-secondary m-1">%3$s</a>',
             // if in footer use <a class="btn-secondary" .
             esc_url( get_category_link( $category->term_id ) ),
-            esc_attr( sprintf( __( 'View all posts in %s', 'textdomain' ), $category->name ) ),
+            esc_attr( sprintf( __( 'View all posts in %s', 'doot' ), $category->name ) ),
             esc_html( $category->name )
         );
         
-        echo sprintf( esc_html__( '%s', 'textdomain' ), $category_link );
+        echo $category_link;
     } 
 }
 
@@ -306,12 +302,12 @@ function doot_show_tags(){
     foreach( $tags as $tag ) {
         $tag_link = sprintf( 
             '<a href="%1$s" alt="%2$s" class="btn btn-sm btn-outline-secondary m-1">%3$s</a>',
-            esc_url( get_category_link( $tag->term_id ) ),
-            esc_attr( sprintf( __( 'View all posts in %s', 'textdomain' ), $tag->name ) ),
+            esc_url( get_tag_link( $tag->term_id ) ),
+            esc_attr( sprintf( __( 'View all posts in %s', 'doot' ), $tag->name ) ),
             esc_html( $tag->name )
         );
         
-        echo sprintf( esc_html__( '%s', 'textdomain' ), $tag_link );
+        echo $tag_link;
     } 
 }
 
@@ -320,14 +316,14 @@ function doot_show_tags(){
  */
 function doot_contact_form() {
     // Check the nonce for security
-    if ( ! isset( $_POST['contact_form_nonce'] ) || ! wp_verify_nonce( $_POST['contact_form_nonce'], 'contact_form_submit' ) ) {
+    if ( ! isset( $_POST['contact_form_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['contact_form_nonce'] ) ), 'contact_form_submit' ) ) {
         wp_send_json_error( 'Invalid nonce.' );
     }
 
     // Retrieve and sanitize form data
-    $name    = sanitize_text_field( $_POST['name'] );
-    $email   = sanitize_email( $_POST['email'] );
-    $message = sanitize_textarea_field( $_POST['message'] );
+    $name    = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+    $email   = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+    $message = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
 
     // Perform any desired actions with the form data
     // Send an email, save to database, etc.
@@ -349,12 +345,49 @@ add_action( 'wp_ajax_contact_form', 'doot_contact_form' );
  * Restrict the string length
  */
 if ( ! function_exists( 'max_len' ) ) {
-	function max_len($str, $str_len=null){
-		if ($str_len && strlen($str) > $str_len) {
-		    return substr($str, 0, $str_len). '...';
+	function max_len( $str, $str_len = null ) {
+		if ( null === $str || '' === $str ) {
+			return '';
 		}
-		else return $str;
-	}	
+		$str = (string) $str;
+		if ( $str_len ) {
+			if ( function_exists( 'mb_strlen' ) && function_exists( 'mb_substr' ) ) {
+				if ( mb_strlen( $str ) > $str_len ) {
+					return mb_substr( $str, 0, $str_len ) . '...';
+				}
+			} elseif ( strlen( $str ) > $str_len ) {
+				return substr( $str, 0, $str_len ) . '...';
+			}
+		}
+		return $str;
+	}
+}
+
+/**
+ * Safely retrieve the latest software version entry from ACF 'versions' repeater.
+ *
+ * @param int|false $post_id Optional post ID.
+ * @return array{text: string, url: string}
+ */
+if ( ! function_exists( 'doot_get_latest_version' ) ) {
+	function doot_get_latest_version( $post_id = false ) {
+		$result = array(
+			'text' => '',
+			'url'  => '',
+		);
+		if ( ! function_exists( 'get_field' ) ) {
+			return $result;
+		}
+		$versions = get_field( 'versions', $post_id );
+		if ( is_array( $versions ) && ! empty( $versions ) ) {
+			$latest = end( $versions );
+			if ( is_array( $latest ) ) {
+				$result['text'] = isset( $latest['text'] ) ? (string) $latest['text'] : '';
+				$result['url']  = isset( $latest['url'] ) ? (string) $latest['url'] : '';
+			}
+		}
+		return $result;
+	}
 }
 
 

@@ -88,9 +88,12 @@ if ( ! class_exists( 'WP_Bootstrap_Navwalker' ) ) :
 			// Find all links with an id in the output.
 			preg_match_all( '/(<a.*?id=\"|\')(.*?)\"|\'.*?>/im', $output, $matches );
 			// With pointer at end of array check if we got an ID match.
-			if ( end( $matches[2] ) ) {
-				// Build a string to use as aria-labelledby.
-				$labelledby = 'aria-labelledby="' . esc_attr( end( $matches[2] ) ) . '"';
+			if ( ! empty( $matches[2] ) ) {
+				$last_id = end( $matches[2] );
+				if ( $last_id ) {
+					// Build a string to use as aria-labelledby.
+					$labelledby = 'aria-labelledby="' . esc_attr( $last_id ) . '"';
+				}
 			}
 			$output .= "{$n}{$indent}<ul$class_names $labelledby>{$n}";
 		}
@@ -119,10 +122,10 @@ if ( ! class_exists( 'WP_Bootstrap_Navwalker' ) ) :
 			}
 			$indent = ( $depth ) ? str_repeat( $t, $depth ) : '';
 
-			if ( false !== strpos( $args->items_wrap, 'itemscope' ) && false === $this->has_schema ) {
+			if ( isset( $args->items_wrap ) && is_string( $args->items_wrap ) && false !== strpos( $args->items_wrap, 'itemscope' ) && false === $this->has_schema ) {
 				$this->has_schema  = true;
-				$args->link_before = '<span itemprop="name">' . $args->link_before;
-				$args->link_after .= '</span>';
+				$args->link_before = '<span itemprop="name">' . ( isset( $args->link_before ) ? $args->link_before : '' );
+				$args->link_after  = ( isset( $args->link_after ) ? $args->link_after : '' ) . '</span>';
 			}
 
 			$classes = empty( $item->classes ) ? array() : (array) $item->classes;
@@ -130,7 +133,7 @@ if ( ! class_exists( 'WP_Bootstrap_Navwalker' ) ) :
 			// Updating the CSS classes of a menu item in the WordPress Customizer preview results in all classes defined
 			// in that particular input box to come in as one big class string.
 			$split_on_spaces = function ( $class ) {
-				return preg_split( '/\s+/', $class );
+				return preg_split( '/\s+/', (string) $class );
 			};
 			$classes         = $this->flatten( array_map( $split_on_spaces, $classes ) );
 
@@ -391,7 +394,7 @@ if ( ! class_exists( 'WP_Bootstrap_Navwalker' ) ) :
 		 * @return array $args The altered nav instance arguments.
 		 */
 		public function add_schema_to_navbar_ul( $args ) {
-			if ( isset( $args['items_wrap'] ) ) {
+			if ( isset( $args['items_wrap'] ) && is_string( $args['items_wrap'] ) ) {
 				$wrap = $args['items_wrap'];
 				if ( strpos( $wrap, 'SiteNavigationElement' ) === false ) {
 					$args['items_wrap'] = preg_replace( '/(>).*>?\%3\$s/', ' itemscope itemtype="http://www.schema.org/SiteNavigationElement"$0', $wrap );
@@ -500,7 +503,7 @@ if ( ! class_exists( 'WP_Bootstrap_Navwalker' ) ) :
 						 * so long as it's not a sr-only class.
 						 */
 						if ( 'sr-only' !== $link_class ) {
-							$atts['class'] .= ' ' . esc_attr( $link_class );
+							$atts['class'] = isset( $atts['class'] ) ? $atts['class'] . ' ' . esc_attr( $link_class ) : esc_attr( $link_class );
 						}
 						// Check for special class types we need additional handling for.
 						if ( 'disabled' === $link_class ) {

@@ -29,14 +29,15 @@
 
                             while (have_posts()) {
                                 the_post();
-                                
-                               
-                                echo '<div class="list-group-item list-group-item-action">';
-                                echo '<img class="rounded mr-3" src="'. get_the_post_thumbnail_url($post, "post-thumbnail"). '" width="40" height="40" alt="">';
-                                echo '<a href="'. esc_url(get_permalink() ). '" class="list-group-item-action">';
-                                echo '<span class="mr-1">'. get_the_title(). '</span> <span class="text-muted">'. end(get_field("versions"))["text"]. '</span>';
+                                $latest_version = doot_get_latest_version();
+                                $company        = function_exists('get_field') ? (string) get_field('company') : '';
 
-                                echo '<sapan class="text-muted ml-3">'. get_field("company"). '</span>';
+                                echo '<div class="list-group-item list-group-item-action">';
+                                echo '<img class="rounded mr-3" src="'. esc_url( (string) get_the_post_thumbnail_url($post, "post-thumbnail") ). '" width="40" height="40" alt="">';
+                                echo '<a href="'. esc_url(get_permalink() ). '" class="list-group-item-action">';
+                                echo '<span class="mr-1">'. esc_html( get_the_title() ). '</span> <span class="text-muted">'. esc_html( $latest_version['text'] ). '</span>';
+
+                                echo '<span class="text-muted ml-3">'. esc_html( $company ). '</span>';
                                 echo '</a>';
                                 echo '</div>';          
                             } 

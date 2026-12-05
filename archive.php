@@ -10,7 +10,16 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="section-title">
-                            <h1 class="h4 m-0 text-uppercase font-weight-bold"> Article Category: <?php echo get_queried_object()->name; ?></h4>
+                            <?php
+                                $queried_obj  = get_queried_object();
+                                $archive_name = '';
+                                if ( isset( $queried_obj->name ) ) {
+                                    $archive_name = $queried_obj->name;
+                                } elseif ( isset( $queried_obj->display_name ) ) {
+                                    $archive_name = $queried_obj->display_name;
+                                }
+                            ?>
+                            <h1 class="h4 m-0 text-uppercase font-weight-bold"> Article Category: <?php echo esc_html( $archive_name ); ?></h1>
                         </div>
                     </div>
 
