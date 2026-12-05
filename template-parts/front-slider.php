@@ -31,8 +31,9 @@
 		                            $img_post_id = get_post_thumbnail_id( $post->ID );
 		                            $img_alt = get_post_meta($img_post_id, '_wp_attachment_image_alt', true);
 
+	                            	$fetch_attr = ( 1 === $count ) ? ' fetchpriority="high"' : '';
 	                            	echo '<div class="position-relative overflow-hidden" style="height: 500px;">';
-	                                echo '<img class="img-fluid h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="' . esc_attr( (string) $img_alt ) . '" style="object-fit: cover;">';
+	                                echo '<img class="img-fluid h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'large') ). '" alt="' . esc_attr( (string) $img_alt ) . '" style="object-fit: cover;"' . $fetch_attr . '>';
 	                                echo '<div class="overlay">';
 	                                echo '<div class="mb-2">';
 
@@ -84,7 +85,7 @@
 
 	                                echo '<div class="col-md-6 px-0">';
 	                                echo '<div class="position-relative overflow-hidden" style="height: 250px;">';
-	                                echo '<img class="img-fluid w-100 h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="' . esc_attr( (string) $img_alt ) . '" style="object-fit: cover;">';                                
+	                                echo '<img class="img-fluid w-100 h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'medium_large') ). '" alt="' . esc_attr( (string) $img_alt ) . '" style="object-fit: cover;">';                                
 	                                echo '<div class="overlay">';                                
 	                                echo '<div class="mb-2">';
 

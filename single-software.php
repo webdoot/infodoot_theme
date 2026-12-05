@@ -87,6 +87,7 @@
                         <h4 class="mt-4 mb-3">Technical:</h4>
                         <div class="row">
                             <div class="col-12">
+                                <div class="table-responsive">
                                 <table class="table table-striped text-secondary">                          
                                     <tbody>
                                         <tr>
@@ -147,6 +148,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                                </div>
                             </div>
                         </div>
 
@@ -167,6 +169,7 @@
                         <h4 class="mt-4 mb-3">Older Versions:</h4>
                         <div class="row">
                             <div class="col-12">
+                                <div class="table-responsive">
                                 <table class="table table-bordered text-secondary">
                                 <?php 
                                     $versions = function_exists('get_field') ? get_field('versions') : array();
@@ -181,7 +184,8 @@
                                         }                                            
                                     } 
                                 ?>
-                                </table>  
+                                </table>
+                                </div>
                             </div>
                         </div>
                         

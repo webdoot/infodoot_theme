@@ -66,7 +66,7 @@
         <nav class="navbar navbar-expand-lg bg-dark navbar-dark py-2 py-lg-0 px-lg-5">
             <a href="<?php echo esc_url(home_url('/')); ?>" class="navbar-brand d-block d-lg-none">
                 <?php if ( ! empty( $logo_url_mob ) ) : ?>
-                <img src="<?php echo esc_url($logo_url_mob); ?>" alt="Logo" width="<?php echo esc_attr($logo_width_mob); ?>" >
+                <img src="<?php echo esc_url($logo_url_mob); ?>" alt="Logo" width="<?php echo esc_attr($logo_width_mob); ?>" class="img-fluid" style="max-width: 220px; height: auto;" >
                 <?php endif; ?>
             </a>
             <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">

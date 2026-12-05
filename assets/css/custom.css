@@ -42,3 +42,9 @@ p>a {
   }
 }
 
+/* Prevent post content images/media from overflowing mobile viewports */
+.bg-white img {
+  max-width: 100%;
+  height: auto;
+}
+

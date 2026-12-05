@@ -10,6 +10,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Remove WordPress version meta tag for security.
 remove_action( 'wp_head', 'wp_generator' );
 
+// Remove WordPress emoji scripts/styles to reduce extra HTTP requests and inline JS.
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+remove_action( 'admin_print_styles', 'print_emoji_styles' );
+
+/**
+ * Add preconnect resource hints for external CDNs.
+ */
+function doot_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' === $relation_type ) {
+		$urls[] = array( 'href' => 'https://fonts.googleapis.com' );
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
+		$urls[] = array( 'href' => 'https://cdnjs.cloudflare.com', 'crossorigin' => 'anonymous' );
+		$urls[] = array( 'href' => 'https://stackpath.bootstrapcdn.com', 'crossorigin' => 'anonymous' );
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'doot_resource_hints', 10, 2 );
+
 if ( ! function_exists( 'doot_setup' ) ) {
 	/**
 	 * This function is hooked into the after_setup_theme hook, which
@@ -181,15 +201,19 @@ if ( ! function_exists( 'doot_scripts' ) ) {
 		wp_enqueue_style( 'owl-carousel', get_template_directory_uri() . '/assets/lib/owlcarousel/assets/owl.carousel.min.css', array(), '2.2.1' );
 		wp_enqueue_style( 'custom', get_template_directory_uri() . '/assets/css/custom.css', array( 'bootstrap', 'owl-carousel' ), $theme_version );			
 		
-		// Scripts				
-		wp_enqueue_script( 'bootstrap', 'https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js', array( 'jquery' ), '4.4.1', true );
-		wp_enqueue_script( 'easing', get_template_directory_uri() . '/assets/lib/easing/easing.min.js', array( 'jquery' ), '1.4.1', true );
-		wp_enqueue_script( 'owl-carousel', get_template_directory_uri() . '/assets/lib/owlcarousel/owl.carousel.min.js', array( 'jquery' ), '2.2.1', true );
-		wp_enqueue_script( 'main', get_template_directory_uri() . '/assets/js/main.js', array( 'jquery', 'easing', 'owl-carousel' ), $theme_version, true );	
+		// Scripts (deferred in footer for faster page rendering)
+		$defer_footer = array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		);
+		wp_enqueue_script( 'bootstrap', 'https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js', array( 'jquery' ), '4.4.1', $defer_footer );
+		wp_enqueue_script( 'easing', get_template_directory_uri() . '/assets/lib/easing/easing.min.js', array( 'jquery' ), '1.4.1', $defer_footer );
+		wp_enqueue_script( 'owl-carousel', get_template_directory_uri() . '/assets/lib/owlcarousel/owl.carousel.min.js', array( 'jquery' ), '2.2.1', $defer_footer );
+		wp_enqueue_script( 'main', get_template_directory_uri() . '/assets/js/main.js', array( 'jquery', 'easing', 'owl-carousel' ), $theme_version, $defer_footer );	
 
 		// contact form (load only on contact page)
 		if ( is_page( 'contact' ) || is_page_template( 'page-contact.php' ) ) {
-			wp_enqueue_script( 'contact-form-script', get_template_directory_uri() . '/assets/js/contact-form.js', array( 'jquery', 'jquery-form' ), $theme_version, true );
+			wp_enqueue_script( 'contact-form-script', get_template_directory_uri() . '/assets/js/contact-form.js', array( 'jquery', 'jquery-form' ), $theme_version, $defer_footer );
 
 			// Pass the admin-ajax.php URL and nonce to the JavaScript file
 			wp_localize_script( 'contact-form-script', 'contact_form_params', array(

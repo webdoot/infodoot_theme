@@ -28,7 +28,7 @@
                         $random_categories = get_the_category($random_post);
 
                         echo '<div class="position-relative overflow-hidden" style="height: 300px;">';
-                        echo '<img class="img-fluid h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($random_post, 'full') ). '" alt="'. esc_attr( $random_title ). '" style="object-fit: cover;" loading="lazy">';
+                        echo '<img class="img-fluid h-100" src="'. esc_url( (string) get_the_post_thumbnail_url($random_post, 'medium_large') ). '" alt="'. esc_attr( $random_title ). '" style="object-fit: cover;" loading="lazy">';
                         echo '<div class="overlay">';
                         echo '<div class="mb-2">';
 
@@ -92,7 +92,7 @@
                                 if ($count <= 4) {     
                                     echo '<div class="col-lg-6">';
                                     echo '<div class="position-relative mb-3">';
-                                    echo '<img class="img-fluid w-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="'. esc_attr( $title ). '" style="object-fit: cover;" loading="lazy">';
+                                    echo '<img class="img-fluid w-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'large') ). '" alt="'. esc_attr( $title ). '" style="object-fit: cover;" loading="lazy">';
                                     echo '<div class="bg-white border border-top-0 p-4">';
                                     echo '<div class="mb-2">';
 
@@ -120,7 +120,7 @@
                                 elseif ($count <= 8) {
                                     echo '<div class="col-lg-6">';
                                     echo '<div class="position-relative mb-3">';
-                                    echo '<img class="img-fluid w-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'full') ). '" alt="'. esc_attr( $title ). '" style="object-fit: cover;" loading="lazy">';
+                                    echo '<img class="img-fluid w-100" src="'. esc_url( (string) get_the_post_thumbnail_url($post, 'large') ). '" alt="'. esc_attr( $title ). '" style="object-fit: cover;" loading="lazy">';
                                     echo '<div class="bg-white border border-top-0 p-4">';
                                     echo '<div class="mb-2">';
 
